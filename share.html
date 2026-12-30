@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Send the catalog-check message</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{--bg:#0b0d10;--card:#15181d;--line:#242a33;--txt:#e8ecf2;--mut:#8b95a5;--acc:#4ade80;--wa:#25d366}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+       font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:22px 16px 40px}
+  .wrap{max-width:560px;margin:0 auto}
+  h1{font-size:20px;margin:0 0 6px}
+  .sub{color:var(--mut);font-size:13.5px;margin:0 0 20px}
+  a.big{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);
+        border-radius:14px;padding:14px 16px;margin-bottom:12px;text-decoration:none;color:var(--txt)}
+  a.big:active{border-color:#2f7d4f}
+  .n{flex:0 0 38px;height:38px;border-radius:10px;background:#16261c;border:1px solid #1f4030;
+     color:var(--acc);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px}
+  .t{flex:1}
+  .t b{display:block;font-size:14.5px;margin-bottom:2px}
+  .t span{color:var(--mut);font-size:12.5px}
+  .go{color:var(--wa);font-size:20px}
+  .note{background:#131a16;border:1px solid #1f4030;border-radius:12px;padding:12px 14px;
+        font-size:13px;color:#a9d6bc;margin:18px 0}
+  .card{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .card b{font-size:14px}
+  .card p{color:var(--mut);font-size:12.5px;margin:4px 0 10px}
+  a.img{display:inline-block;color:var(--acc);text-decoration:none;font-size:13px;
+        background:#16261c;border:1px solid #1f4030;padding:10px 16px;border-radius:9px}
+  img{width:100%;border-radius:10px;margin-top:12px;border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Send the message</h1>
+  <p class="sub">Button dabao → WhatsApp khulega → contact chuno → Send. Message pehle se likha hoga.</p>
+
+  <div id="btns"></div>
+
+  <div class="note">Message me likha hai ki check <b>free</b> hai. Isliye reply aata hai.</div>
+
+  <div class="card">
+    <b>Proof image</b>
+    <p>Message bhejne ke baad ye image bhejo — isse reply double hota hai.</p>
+    <a class="img" href="whatsapp-proof-card.png" download>⬇ Save image to phone</a>
+    <img src="whatsapp-proof-card.png" alt="Catalog check findings">
+  </div>
+</div>
+<script>
+var SITE='https://is.gd/eCmWSZ';
+var MSGS=[
+ {n:'1',t:'Shopify / Dukaan seller',s:'Tower 28 angle — free check',m:
+  'Bhai, ek cheez tumhare kaam ki.\n\n'+
+  'Maine 4 online brands (Tower 28, Brooklinen, Away, Everlane) ke public product catalog check kiye — read-only, kuch change nahi kiya. Jo nikla:\n\n'+
+  '• Tower 28: 17 SKU ek saath 2 different products pe (mascara aur mascara SET)\n'+
+  '• Brooklinen: 1,987 products ka SKU hi "color1=white" jaisa placeholder\n'+
+  '• Away: 326 products do baar listed, dono pe same SKU\n\n'+
+  'Matlab godown me picker galat item pack kar sakta hai — aur system me error nahi dikhta, 2 hafte baad wrong-item return banta hai.\n\n'+
+  'Apna product list bhej de (CSV/Excel/Shopify export). FREE me check karke report dunga — kitne products me galti hai, kaunsi line pe.\n'+
+  'Pasand aaye to fix ₹1,500, 1 din. Warna report free ki free.\n\n'+
+  'Tool: '+SITE},
+
+ {n:'2',t:'Instagram reseller',s:'Chhota catalog — free report',m:
+  'Ek chhoti si help kar sakta hoon.\n\n'+
+  'Tu jo online bechta hai — product list (Excel/CSV) bhej de. Main check karke bata dunga:\n'+
+  '• kaunse products do baar listed hain (same item, 2 naam)\n'+
+  '• kaunse ka barcode scan nahi hoga\n'+
+  '• kaunse me price ya variant missing hai\n\n'+
+  'Free hai, 2-3 ghante me report. Kuch change nahi karunga, sirf bata dunga.\n'+
+  'Bada catalog ho to fix bhi kar dunga — ₹1,500, 1 din.\n\n'+
+  'Khud check karna ho: '+SITE},
+
+ {n:'3',t:'CA / accountant',s:'Client data upload nahi hota',m:
+  'Ek free tool batata hoon jo tumhare kaam aayega.\n\n'+
+  'Excel/CSV me duplicate rows, galat codes, missing values — sab browser me check ho jate hain. File kahin upload nahi hoti, isliye client data safe rehta hai (compliance me bhi theek).\n\n'+
+  'Duplicate SKU, barcode check-digit, blank fields — sab pakad leta hai. Report download bhi ho jati hai.\n\n'+
+  'Link: '+SITE+'\n'+
+  '→ "Catalog CSV" tab → file choose karo.\n\n'+
+  'Kabhi bada cleanup mile (5,000+ rows) to bol dena — ₹1,500 me kar dunga.'},
+
+ {n:'4',t:'Video editor / YouTuber',s:'Subtitle timing tool',m:
+  'Subtitle timing ka free tool bana diya hai — tere kaam ka.\n\n'+
+  'SRT / VTT paste ya upload kar:\n'+
+  '• kaunsi cue overlap kar rahi hai\n'+
+  '• kaunsi zero-length hai (dikhti hi nahi)\n'+
+  '• kahan end, start se pehle aa raha hai\n'+
+  '• kaunsi line 25 chars/second se tez hai\n\n'+
+  'Sab browser me, file upload nahi hoti: '+SITE+'\n\n'+
+  '100+ files ek saath theek karwani ho to ₹800 me kar dunga (fix karke, sirf report nahi).'},
+
+ {n:'5',t:'Dost / referral',s:'Forward kar de — ₹300 tera',m:
+  'Bhai ek chhota kaam maang raha hoon — 2 minute ka.\n\n'+
+  'Main online stores ka product catalog check karta hoon (duplicate SKU, galat barcode, missing price). Aaj 4 US brands ke catalog me 100+ galtiyan nikli — proof image bhej raha hoon.\n\n'+
+  'Tu apne jaan-pehchan me jise bhi online selling karta hai na — dukaan, Instagram, Amazon/Flipkart seller — uska number de de ya mera message forward kar de.\n\n'+
+  'Kaam mile to uske ₹1,500 me se ₹300 tera. Bas forward karna hai.\n\n'+
+  'Tool: '+SITE}
+];
+
+var wrap=document.getElementById('btns');
+MSGS.forEach(function(o){
+  var a=document.createElement('a');
+  a.className='big';
+  a.href='https://wa.me/?text='+encodeURIComponent(o.m);
+  a.innerHTML='<div class="n">'+o.n+'</div><div class="t"><b>'+o.t+'</b><span>'+o.s+'</span></div><div class="go">➤</div>';
+  wrap.appendChild(a);
+});
+</script>
+</body>
+</html>
