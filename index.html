@@ -54,6 +54,7 @@ a{color:var(--acc)}
   <div class="tab on" data-t="gtin">GTIN validator</div>
   <div class="tab" data-t="sku">Duplicate SKUs</div>
   <div class="tab" data-t="srt">Subtitle timing</div>
+  <div class="tab" data-t="csv">Catalog CSV</div>
 </div>
 
 <div class="card">
@@ -77,6 +78,15 @@ ab99"></textarea>
     <button onclick="runSku()">Find duplicates</button>
     <button class="ghost" onclick="demo('sku')">Load example</button>
     <div class="out" id="out-sku"></div>
+  </div>
+  <div id="pane-csv" style="display:none">
+    <label>Upload a product CSV (Shopify / WooCommerce / supplier export) — it stays in your browser</label>
+    <input type="file" id="csv-file" accept=".csv,text/csv" style="margin:6px 0 4px;color:var(--mut)">
+    <div class="mut" style="font-size:12.5px;margin-bottom:6px">Needs a SKU-ish column and, optionally, a barcode and price column. Headers are auto-detected.</div>
+    <button onclick="runCsv()">Check this file</button>
+    <button class="ghost" onclick="demoCsv()">Load example</button>
+    <div class="out" id="out-csv"></div>
+    <div id="csv-dl" style="margin-top:10px"></div>
   </div>
   <div id="pane-srt" style="display:none">
     <label>Paste SRT or WebVTT</label>
@@ -206,8 +216,124 @@ function runSrt(){
 function ms(v){const s=Math.floor(v/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')+'.'+String(v%1000).padStart(3,'0');}
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');
-  ['gtin','sku','srt'].forEach(k=>document.getElementById('pane-'+k).style.display=(k===t.dataset.t?'':'none'));
+  ['gtin','sku','srt','csv'].forEach(k=>document.getElementById('pane-'+k).style.display=(k===t.dataset.t?'':'none'));
 });
+
+// ---------- CATALOG CSV ----------
+var CSV_STATE=null;
+function parseCSV(text){
+  text=text.replace(/^\uFEFF/,'');
+  var rows=[],row=[],cur='',q=false;
+  for(var i=0;i<text.length;i++){
+    var c=text[i];
+    if(q){
+      if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else q=false; }
+      else cur+=c;
+    }else{
+      if(c==='"') q=true;
+      else if(c===','||c===';'||c==='\t'){ row.push(cur); cur=''; }
+      else if(c==='\n'){ row.push(cur); rows.push(row); row=[]; cur=''; }
+      else if(c==='\r'){}
+      else cur+=c;
+    }
+  }
+  if(cur.length||row.length){ row.push(cur); rows.push(row); }
+  return rows.filter(function(r){return r.some(function(x){return String(x).trim()!=='';});});
+}
+function pickCol(headers,patterns){
+  for(var p of patterns){
+    for(var i=0;i<headers.length;i++) if(p.test(headers[i])) return i;
+  }
+  return -1;
+}
+var PH_RE=/^(color\d*=\S*|size\d*=\S*|default|n\/?a|none|test|variant\d*|-+)$/i;
+function skuNorm(s){ return String(s).toLowerCase().replace(/[^a-z0-9]/g,'').replace(/^0+(?=\d)/,''); }
+function gtinValid(code){
+  var c=String(code).replace(/[\s\-]/g,'');
+  if(!/^\d+$/.test(c)) return false;
+  if([8,12,13,14].indexOf(c.length)<0) return false;
+  var sum=0,k=0;
+  for(var i=c.length-2;i>=0;i--,k++) sum+=(+c[i])*(k%2===0?3:1);
+  return ((10-(sum%10))%10)===+c[c.length-1];
+}
+function runCsv(){
+  var f=document.getElementById('csv-file').files[0];
+  if(f){ var r=new FileReader(); r.onload=function(){ checkCsvText(String(r.result),f.name); }; r.readAsText(f); }
+  else if(window.CSV_DEMO){ checkCsvText(window.CSV_DEMO,'example.csv'); }
+  else showErr('csv','Choose a CSV file first (or load the example).');
+}
+function demoCsv(){
+  window.CSV_DEMO='Handle,Title,SKU,Barcode,Price\nsku1,Bath Towel Set,BT-102,036000291452,49.00\nsku2,Bath Towel Set - Salt,bt 102,036000291452,49.00\nsku3,Mascara,T008-43,012345678905,18.00\nsku4,Mascara Set,T008-43,012345678905,38.00\nsku5,Free Spoon,727-SPOON01B,,0.00\nsku6,Silk Scrunchie,SRCH-3,4006381333931,12.00\nsku7,Silk Scrunchie - Last Call,SRCH-3,4006381333932,8.00\nsku8,Comforter,color1=white,,129.00\nsku9,Hand Towel,color1=white,,29.00\nsku10,No Sku Here,,036000291452,15.00';
+  checkCsvText(window.CSV_DEMO,'example.csv');
+}
+function checkCsvText(text,name){
+  var rows=parseCSV(text);
+  if(rows.length<2){ return showErr('csv','That file has no data rows.'); }
+  var headers=rows[0].map(function(h){return h.trim();});
+  var skuCol=pickCol(headers,[/^sku$/i,/variant sku/i,/sku/i,/code/i,/article/i,/item ?no/i]);
+  var bcCol =pickCol(headers,[/barcode/i,/gtin/i,/ean/i,/upc/i]);
+  var prCol =pickCol(headers,[/^price$/i,/variant price/i,/price/i]);
+  var tiCol =pickCol(headers,[/^title$/i,/product ?name/i,/^name$/i,/description/i]);
+  var hIdx=headers.findIndex(function(h){return /^handle$/i.test(h);});
+  if(skuCol<0 && bcCol<0) return showErr('csv','No SKU and no barcode column found. Columns seen: '+headers.join(', '));
+  var body=rows.slice(1);
+  var items=[],empty=0,placeholder=0,real=0,badbc=[],withbc=0;
+  body.forEach(function(r,idx){
+    var s=(skuCol>=0?(r[skuCol]||''):'').trim();
+    var bc=(bcCol>=0?(r[bcCol]||''):'').trim();
+    var title=(tiCol>=0?(r[tiCol]||''):'')||(hIdx>=0?(r[hIdx]||''):'');
+    var price=prCol>=0?(r[prCol]||''):'';
+    if(bc){ withbc++; if(!gtinValid(bc)) badbc.push({sku:s,bc:bc,line:idx+2}); }
+    if(!s){ empty++; }
+    else if(PH_RE.test(s)){ placeholder++; }
+    else { real++; }
+    items.push({sku:s,title:title,bc:bc,price:price,line:idx+2});
+  });
+  var g={};
+  items.forEach(function(it){ if(it.sku && !PH_RE.test(it.sku)){ var k=skuNorm(it.sku); (g[k]=g[k]||[]).push(it); }});
+  var dupGroups=Object.keys(g).map(function(k){return g[k];}).filter(function(v){return v.length>1;});
+  function core(t){ return String(t).toLowerCase().replace(/[™®]/g,'').replace(/\|\s*\$?\d.*$/,'').replace(/\s[-–]\s*(last call|final sale|new|sale)\s*$/,'').replace(/\s+(in|colour|color)\s+[a-z0-9\-\s]{2,}$/,'').trim(); }
+  var collisions=dupGroups.filter(function(v){ var s={}; v.forEach(function(x){s[core(x.title)]=1;}); return Object.keys(s).length>1; });
+  var dupListings=dupGroups.filter(function(v){ var s={}; v.forEach(function(x){s[core(x.title)]=1;}); return Object.keys(s).length===1; });
+
+  var html='<span class="mut">File:</span> '+name+'  ·  '+body.length+' rows  ·  SKU column: <b>'+(skuCol>=0?headers[skuCol]:'—')+'</b>'+(bcCol>=0?'  ·  barcode column: <b>'+headers[bcCol]+'</b>':'')+'\n\n';
+  html+='<span class="bad">'+collisions.length+'</span> different products sharing one SKU · <span class="warn">'+dupListings.length+'</span> duplicate listings · <span class="warn">'+placeholder+'</span> placeholder SKUs · <span class="bad">'+empty+'</span> blank SKUs · <span class="bad">'+badbc.length+'</span> bad barcodes (of '+withbc+')\n\n';
+  if(collisions.length){
+    html+='<b>Highest risk — one code, different products:</b>\n';
+    collisions.slice(0,12).forEach(function(v){
+      var titles={}; v.forEach(function(x){titles[x.title||'(no title)']=1;});
+      html+='  <span class="pill bad">SHIP RISK</span><code>'+v[0].sku+'</code>  →  '+Object.keys(titles).join('  ·  ')+'  <span class="mut">(lines '+v.map(function(x){return x.line;}).join(', ')+')</span>\n';
+    });
+    if(collisions.length>12) html+='  <span class="mut">… '+(collisions.length-12)+' more</span>\n';
+  }
+  if(dupListings.length){
+    html+='\n<b>Same product listed twice:</b>\n';
+    dupListings.slice(0,8).forEach(function(v){ html+='  <span class="pill warn">DUP</span><code>'+v[0].sku+'</code>  →  '+(v[0].title||'(no title)')+'  <span class="mut">(lines '+v.map(function(x){return x.line;}).join(', ')+')</span>\n'; });
+  }
+  if(badbc.length){
+    html+='\n<b>Barcodes that fail their check digit:</b>\n';
+    badbc.slice(0,10).forEach(function(b){ html+='  <span class="pill bad">BAD BC</span><code>'+b.bc+'</code>  SKU '+(b.sku||'(none)')+'  <span class="mut">line '+b.line+'</span>\n'; });
+  }
+  if(!collisions.length && !dupListings.length && !badbc.length) html+='<span class="ok">All checks clean on this file.</span>';
+  document.getElementById('out-csv').innerHTML=html;
+
+  // report download
+  var lines=['# Catalog check — '+name,'','Rows: '+body.length,'','| Check | Count |','|---|---|',
+    '| Different products sharing one SKU | '+collisions.length+' |',
+    '| Same product listed twice | '+dupListings.length+' |',
+    '| Placeholder SKUs | '+placeholder+' |',
+    '| Blank SKUs | '+empty+' |',
+    '| Bad barcodes | '+badbc.length+' of '+withbc+' |','','## Ship-risk collisions',''];
+  collisions.forEach(function(v){ var t={}; v.forEach(function(x){t[x.title||'(no title)']=1;}); lines.push('- `'+v[0].sku+'` → '+Object.keys(t).join(' · ')+' (lines '+v.map(function(x){return x.line;}).join(', ')+')'); });
+  lines.push('','## Duplicate listings','');
+  dupListings.forEach(function(v){ lines.push('- `'+v[0].sku+'` → '+(v[0].title||'(no title)')+' (lines '+v.map(function(x){return x.line;}).join(', ')+')'); });
+  lines.push('','## Bad barcodes','');
+  badbc.forEach(function(b){ lines.push('- `'+b.bc+'` (SKU '+(b.sku||'none')+', line '+b.line+')'); });
+  lines.push('','_Generated in the browser. Nothing was uploaded._');
+  var blob=new Blob([lines.join('\n')],{type:'text/markdown'});
+  document.getElementById('csv-dl').innerHTML='<a href="'+URL.createObjectURL(blob)+'" download="catalog-check.md" style="display:inline-block;background:#16261c;border:1px solid #1f4030;color:var(--acc);padding:9px 16px;border-radius:9px;text-decoration:none;font-size:13.5px">Download this report (.md)</a>';
+}
+
 const DEMOS={
  gtin:"036000291452\n4006381333931\n9780306406157\n034000291452\n4006381333932",
  sku:"SKU-1234\nsku 1234\nSKU_1234\nAB-99\nab99\nAB-099\nTEE-BLK-M\ntee blk m",
