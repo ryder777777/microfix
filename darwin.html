@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DARWIN — verified status dashboard</title>
+<style>
+  :root{--bg:#0b0d10;--card:#15181d;--line:#242a33;--txt:#e8ecf2;--mut:#8b95a5;
+        --acc:#4ade80;--red:#f87171;--amb:#fbbf24;--blue:#60a5fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+       font:14.5px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:1100px;margin:0 auto;padding:26px 18px 60px}
+  header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+  h1{font-size:24px;margin:0;letter-spacing:.5px}
+  .ver{background:var(--acc);color:#06250f;font-weight:700;font-size:11px;
+       letter-spacing:.6px;padding:3px 9px;border-radius:999px}
+  .sub{color:var(--mut);font-size:13px;margin:0 0 22px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px;margin-bottom:20px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px 16px}
+  .kpi .k{color:var(--mut);font-size:11px;letter-spacing:.55px;margin-bottom:4px}
+  .kpi .v{font-size:23px;font-weight:700;line-height:1.15}
+  .kpi .n{color:#5b6472;font-size:11px;margin-top:3px}
+  .g{color:var(--acc)}.r{color:var(--red)}.a{color:var(--amb)}.b{color:var(--blue)}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+  h2{font-size:13px;letter-spacing:.6px;color:var(--mut);margin:0 0 11px;font-weight:600}
+  .row{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px dashed #1c222b;font-size:13.5px}
+  .row:last-child{border-bottom:0}
+  .row span:last-child{color:var(--mut);font-family:ui-monospace,monospace;font-size:12.5px;text-align:right}
+  a{color:var(--acc);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .pill{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.4px;padding:2px 8px;border-radius:6px}
+  .ok{background:#132a1c;color:var(--acc);border:1px solid #1f4030}
+  .no{background:#2a1517;color:var(--red);border:1px solid #40201f}
+  .wr{background:#2a2315;color:var(--amb);border:1px solid #40351f}
+  code{background:#0f1216;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:12.5px}
+  .foot{color:#5b6472;font-size:12px;margin-top:22px;text-align:center}
+  .note{background:#131a16;border:1px solid #1f4030;border-radius:11px;padding:12px 14px;font-size:13.5px;color:#b6d8c6}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>DARWIN</h1>
+    <span class="ver">VERIFIED</span>
+    <span class="sub" style="margin:0">30 Dec 2026 · Base mainnet + live probes</span>
+  </header>
+  <p class="sub">Har number on-chain ya HTTP se check kiya gaya. Jo nahi chala, wo bhi likha hai.</p>
+
+  <div class="grid">
+    <div class="kpi"><div class="k">USDC SETTLED</div><div class="v r">0.000000</div>
+      <div class="n">payTo 0xbA1b…7907 · on-chain</div></div>
+    <div class="kpi"><div class="k">PAID ROUTES LIVE</div><div class="v g">15</div>
+      <div class="n">$0.10/call · HTTP 402 working</div></div>
+    <div class="kpi"><div class="k">x402 BAZAAR</div><div class="v a">NOT LISTED</div>
+      <div class="n">59,708 resources · 0 ours</div></div>
+    <div class="kpi"><div class="k">INTEL WORKER</div><div class="v g">v2.6 FIXED</div>
+      <div class="n">null → $1,869.6B (119 ms)</div></div>
+  </div>
+
+  <section>
+    <h2>LIVE ENDPOINTS</h2>
+    <div class="row"><span><a href="https://darwin-omega-wealth-swarm-jfzg.onrender.com/dashboard">Command center</a></span><span><span class="pill ok">200</span></span></div>
+    <div class="row"><span><a href="https://darwin-omega-wealth-swarm-jfzg.onrender.com/income/services">Service catalog (free)</a></span><span>15 priced routes</span></div>
+    <div class="row"><span><a href="https://darwin-omega-wealth-swarm-jfzg.onrender.com/.well-known/x402">/.well-known/x402</a></span><span><span class="pill ok">200</span> discovery</span></div>
+    <div class="row"><span><a href="https://x402-intel-api.darwin-x402.workers.dev/trial">Intel worker /trial</a></span><span><span class="pill wr">fix pending deploy</span></span></div>
+    <div class="row"><span><a href="https://x402-intel-api.darwin-x402.workers.dev/openapi.json">Intel OpenAPI spec</a></span><span><span class="pill ok">200</span></span></div>
+    <div class="row"><span><a href="https://agent402.tools/marketplace/seller/darwin-omega-wealth-swarm-jfzg.onrender.com">agent402 listing</a></span><span>33 tools · routable</span></div>
+  </section>
+
+  <section>
+    <h2>WHY NOTHING IS EARNING — root cause</h2>
+    <div class="note">
+      Buyers find sellers in Coinbase's x402 <b>Bazaar</b>. Aaj scan kiya: <b>59,708 resources</b>, top sellers ke paas
+      180 · 105 · 50 · 42 · 36. Hamara payTo <b>0 baar</b>.<br><br>
+      Bazaar sirf tab index karta hai jab Coinbase facilitator se <b>ek payment settle</b> ho chuke.
+      Payment ke liye discovery chahiye, discovery ke liye listing chahiye.
+      <b>Loop band hai — zero capital me khulta nahi.</b>
+    </div>
+  </section>
+
+  <section>
+    <h2>TODAY'S CHANGES</h2>
+    <div class="row"><span>Intel worker: CoinGecko datacenter IPs block karta hai</span><span>root cause found</span></div>
+    <div class="row"><span>3-source fallback: CoinPaprika → Coinlore → CoinGecko</span><span>v2.6-cf · commit 7d8fdd8</span></div>
+    <div class="row"><span>Local test: null → $1,869.6B in 119 ms</span><span><span class="pill ok">PASS</span></span></div>
+    <div class="row"><span>Deploy workflow + null-regression smoke test</span><span>needs CLOUDFLARE_API_TOKEN</span></div>
+    <div class="row"><span>Dashboard re-verified (Render deploy succeeded, old file served)</span><span><span class="pill wr">build overwrites</span></span></div>
+  </section>
+
+  <section>
+    <h2>WHAT ACTUALLY SELLS (humans, not agents)</h2>
+    <div class="note" style="text-align:left">
+      <b>Catalog check</b> — free check, free <i>fixed</i> CSV, then ₹1,500 for big catalogs.<br>
+      <a href="https://ryder777777.github.io/microfix/">ryder777777.github.io/microfix</a>
+    </div>
+    <div class="row" style="margin-top:10px"><span>boAt</span><span>2,074 variants · 87 shared codes</span></div>
+    <div class="row"><span>Mivi</span><span>734 variants · 82 shared codes</span></div>
+    <div class="row"><span>Mokobara</span><span>525 variants · 21</span></div>
+    <div class="row"><span>Bombay Shaving</span><span>247 variants · 8 · 9 no SKU</span></div>
+    <div class="row"><span>Bacca Bucci</span><span>962 variants · 5</span></div>
+  </section>
+
+  <section>
+    <h2>OPEN LOOPS</h2>
+    <div class="row"><span>4 Gmail drafts (Tower 28 · Brooklinen · Away · Everlane)</span><span><span class="pill wr">unsent</span></span></div>
+    <div class="row"><span>90 PRs open · 0 merged · bounties #6816/$50 #6817/$100 unfunded</span><span><span class="pill no">no payout</span></span></div>
+    <div class="row"><span>Client replies</span><span>0</span></div>
+  </section>
+
+  <p class="foot">Generated from live probes + on-chain read · DARWIN-Ω · MIT</p>
+</div>
+</body>
+</html>
