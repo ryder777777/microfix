@@ -87,6 +87,7 @@ ab99"></textarea>
     <button class="ghost" onclick="demoCsv()">Load example</button>
     <div class="out" id="out-csv"></div>
     <div id="csv-dl" style="margin-top:10px"></div>
+    <div id="csv-fix" style="margin-top:10px"></div>
   </div>
   <div id="pane-srt" style="display:none">
     <label>Paste SRT or WebVTT</label>
@@ -256,6 +257,77 @@ function gtinValid(code){
   for(var i=c.length-2;i>=0;i--,k++) sum+=(+c[i])*(k%2===0?3:1);
   return ((10-(sum%10))%10)===+c[c.length-1];
 }
+
+function slugify(t){
+  return String(t||"item").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,24) || "item";
+}
+function coreTitle(t){
+  return String(t||"").toLowerCase().replace(/[™®]/g,"")
+    .replace(/\|\s*₹?\$?\d.*$/,"")
+    .replace(/\s+[-–]\s*(last call|final sale|new|sale|clearance)\s*$/,"")
+    .replace(/\s+(in|colour|color)\s+[a-z0-9\-\s]{2,}$/,"").trim();
+}
+function buildFixMap(items){
+  var groups={};
+  items.forEach(function(it,i){
+    if(it.sku && !PH_RE.test(it.sku)){ var k=skuNorm(it.sku); (groups[k]=groups[k]||[]).push(i); }
+  });
+  var map={}, assigned=0, split=0;
+  Object.keys(groups).forEach(function(k){
+    var idx=groups[k];
+    if(idx.length<2) return;
+    var byTitle={};
+    idx.forEach(function(i){ var c=coreTitle(items[i].title)||("row"+items[i].line); (byTitle[c]=byTitle[c]||[]).push(i); });
+    var titles=Object.keys(byTitle);
+    if(titles.length>1){
+      split++;
+      titles.forEach(function(t,n){
+        byTitle[t].forEach(function(i){
+          map[i]={sku: items[i].sku+"-"+String.fromCharCode(65+n), note:"split: code shared by "+titles.length+" different products", orig:items[i].sku};
+        });
+      });
+    }
+  });
+  items.forEach(function(it,i){
+    var isPh = it.sku && PH_RE.test(it.sku);
+    if(!it.sku || isPh){
+      var base="FIX-"+slugify(it.title||("row"+it.line));
+      map[i]={sku:base+"-"+it.line, note:(isPh?"placeholder code replaced":"missing code assigned"), orig:it.sku||""};
+      assigned++;
+    }
+    if(it.bc && !gtinValid(it.bc)){
+      map[i]=map[i]||{sku:it.sku, orig:it.sku};
+      map[i].note=(map[i].note?map[i].note+"; ":"")+"barcode fails check digit";
+    }
+  });
+  return {map:map, assigned:assigned, split:split};
+}
+function csvCell(v){
+  v = (v===null||v===undefined)?"":String(v);
+  return /[",\n;]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v;
+}
+function downloadFixed(){
+  if(!CSV_STATE) return;
+  var st=CSV_STATE, f=buildFixMap(st.items);
+  var out=[st.headers.concat(["original_sku","issue","fixed"])];
+  st.body.forEach(function(r,ri){
+    var row=r.slice(0, st.headers.length);
+    while(row.length<st.headers.length) row.push("");
+    var fix=f.map[ri];
+    if(st.skuCol>=0 && fix && fix.sku!==undefined) row[st.skuCol]=fix.sku;
+    out.push(row.concat([ (fix&&fix.orig!==undefined?fix.orig:(st.skuCol>=0?(r[st.skuCol]||""):"")),
+                          (fix&&fix.note)||"", (fix&&fix.sku!==undefined)?"yes":"no" ]));
+  });
+  var csv=out.map(function(r){return r.map(csvCell).join(",");}).join("\r\n");
+  var blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="catalog-fixed.csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  var el=document.getElementById("csv-fix");
+  el.innerHTML='<span class="ok">Downloaded catalog-fixed.csv</span> — <b>'+f.assigned+'</b> codes assigned, <b>'+f.split+'</b> collisions split. Every original column kept; 3 columns added (original_sku, issue, fixed).';
+}
+
 function runCsv(){
   var f=document.getElementById('csv-file').files[0];
   if(f){ var r=new FileReader(); r.onload=function(){ checkCsvText(String(r.result),f.name); }; r.readAsText(f); }
@@ -316,6 +388,9 @@ function checkCsvText(text,name){
   }
   if(!collisions.length && !dupListings.length && !badbc.length) html+='<span class="ok">All checks clean on this file.</span>';
   document.getElementById('out-csv').innerHTML=html;
+
+  CSV_STATE={name:name, headers:headers, body:body, skuCol:skuCol, bcCol:bcCol, items:items};
+  document.getElementById('csv-fix').innerHTML='<button onclick="downloadFixed()" style="background:#16261c;border:1px solid #1f4030;color:var(--acc);padding:10px 16px;border-radius:9px;font-size:13.5px;cursor:pointer">Download FIXED csv (free)</button> <span class="mut" style="font-size:12.5px">corrected codes, duplicates split, original columns kept</span>';
 
   // report download
   var lines=['# Catalog check — '+name,'','Rows: '+body.length,'','| Check | Count |','|---|---|',
