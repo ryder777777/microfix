@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catalog check — opening…</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{--bg:#0b0d10;--card:#15181d;--line:#242a33;--txt:#e8ecf2;--mut:#8b95a5;--acc:#4ade80}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--bg);color:var(--txt);
+       font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+       display:flex;align-items:center;justify-content:center;padding:24px}
+  .card{max-width:480px;width:100%;background:var(--card);border:1px solid var(--line);
+        border-radius:16px;padding:26px 24px;text-align:center}
+  h1{font-size:18px;margin:0 0 6px}
+  p{color:var(--mut);margin:0 0 18px;font-size:13.5px}
+  a.btn{display:inline-block;background:#16261c;border:1px solid #1f4030;color:var(--acc);
+        text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:600;font-size:14.5px}
+  .bar{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin:20px 0 0}
+  .bar i{display:block;height:100%;width:40%;background:var(--acc);animation:go 1s infinite}
+  @keyframes go{0%{margin-left:-40%}100%{margin-left:100%}}
+  .tag{margin-top:14px;font-size:11.5px;color:#5b6472;font-family:ui-monospace,monospace}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1 id="h">Opening the catalog checker…</h1>
+  <p id="s">Ek second — browser me khul raha hai.</p>
+  <a class="btn" id="l" href="/microfix/">Open now →</a>
+  <div class="bar"><i></i></div>
+  <div class="tag" id="t"></div>
+</div>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search);
+  var c=(q.get('c')||'direct').replace(/[^a-z0-9_-]/gi,'').slice(0,20);
+  var to=(q.get('to')||'site').toLowerCase();
+  var dest='/microfix/';
+
+  if(to==='wa'){
+    var n=(q.get('n')||'').replace(/[^0-9]/g,'');
+    var txt=q.get('t')||'Hi Ryder, catalog check karwana hai';
+    dest = n ? ('https://wa.me/'+n+'?text='+encodeURIComponent(txt)) : '/microfix/';
+    if(!n){ document.getElementById('h').textContent='WhatsApp number missing'; }
+  } else if(to==='upi'){
+    var pa=(q.get('pa')||'').replace(/[^a-zA-Z0-9._\-@]/g,'');
+    var am=(q.get('am')||'1500').replace(/[^0-9.]/g,'');
+    dest = pa ? ('upi://pay?pa='+pa+'&am='+am+'&cu=INR&tn=Catalog+check') : '/microfix/';
+    if(!pa){ document.getElementById('h').textContent='UPI id missing'; }
+  }
+
+  document.getElementById('l').href=dest;
+  document.getElementById('t').textContent='ref: '+c;
+
+  // fire-and-forget click count (no account, no cookies, nothing personal stored)
+  try{
+    fetch('https://abacus.jasoncameron.dev/hit/ryder-microfix-2026/go-'+c,
+          {method:'GET',mode:'cors',keepalive:true,cache:'no-store'}).catch(function(){});
+  }catch(e){}
+
+  setTimeout(function(){ location.replace(dest); }, 700);
+})();
+</script>
+</body>
+</html>
