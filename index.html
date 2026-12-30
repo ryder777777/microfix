@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MicroFix — free catalog, GTIN and subtitle checks in your browser</title>
+<meta name="description" content="Free, private, in-browser checks: GTIN/UPC/EAN validation, duplicate SKU detection, and SRT/VTT subtitle timing validation. Nothing is uploaded.">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#0b0d10;--card:#15181d;--line:#242a33;--fg:#e8ecf2;--mut:#8b95a5;--acc:#4ade80;--warn:#fbbf24;--bad:#f87171}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:940px;margin:0 auto;padding:28px 18px 80px}
+h1{font-size:29px;margin:0 0 6px;letter-spacing:-.02em}
+.sub{color:var(--mut);margin:0 0 22px}
+.badge{display:inline-block;background:#16261c;color:var(--acc);border:1px solid #1f4030;border-radius:99px;padding:3px 10px;font-size:12px;margin-bottom:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tab{background:var(--card);border:1px solid var(--line);color:var(--mut);padding:8px 14px;border-radius:9px;cursor:pointer;font-size:14px}
+.tab.on{background:#1b2430;color:var(--fg);border-color:#33415a}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px}
+textarea{width:100%;min-height:150px;background:#0e1116;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:11px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical}
+button{background:var(--acc);color:#07130b;border:0;border-radius:10px;padding:11px 20px;font-weight:650;cursor:pointer;font-size:14px;margin-top:12px}
+button.ghost{background:transparent;color:var(--mut);border:1px solid var(--line);font-weight:400}
+.out{margin-top:16px;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word}
+.ok{color:var(--acc)}.warn{color:var(--warn)}.bad{color:var(--bad)}.mut{color:var(--mut)}
+.pill{display:inline-block;padding:1px 7px;border-radius:6px;font-size:12px;margin-right:6px}
+.pill.ok{background:#12281a;border:1px solid #1f4030}
+.pill.bad{background:#2a1517;border:1px solid #4a2226}
+.pill.warn{background:#2a2413;border:1px solid #4a3f1f}
+.cta{margin-top:30px;background:linear-gradient(160deg,#16261c,#151d17);border:1px solid #1f4030;border-radius:14px;padding:20px}
+.cta h2{margin:0 0 8px;font-size:18px}
+.cta p{margin:0 0 6px;color:#c8d3c8}
+a{color:var(--acc)}
+.foot{margin-top:28px;color:var(--mut);font-size:12.5px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.mini{background:#0e1116;border:1px solid var(--line);border-radius:10px;padding:12px}
+.mini b{display:block;margin-bottom:4px}
+.mini span{color:var(--mut);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="badge">100% in-browser · nothing uploaded · no signup</div>
+<h1>MicroFix</h1>
+<p class="sub">Three checks that break real catalogs and real subtitle files. Paste, get the exact rows that fail.</p>
+
+<div class="grid" style="margin-bottom:22px">
+  <div class="mini"><b>GTIN / UPC / EAN</b><span>Check digit + length rules. Finds the swapped-digit typos that make scanners fail.</span></div>
+  <div class="mini"><b>Duplicate SKUs</b><span>Case, spaces, dashes, zero-padding — flags the rows that are the same product twice.</span></div>
+  <div class="mini"><b>SRT / VTT timing</b><span>Overlaps, negative durations, zero-length cues, bad timestamps, reading speed.</span></div>
+</div>
+
+<div class="tabs">
+  <div class="tab on" data-t="gtin">GTIN validator</div>
+  <div class="tab" data-t="sku">Duplicate SKUs</div>
+  <div class="tab" data-t="srt">Subtitle timing</div>
+</div>
+
+<div class="card">
+  <div id="pane-gtin">
+    <label>One code per line (UPC-A, EAN-8, EAN-13, GTIN-14)</label>
+    <textarea id="in-gtin" placeholder="036000291452
+4006381333931
+9780306406157
+034000291452"></textarea>
+    <button onclick="runGtin()">Validate</button>
+    <button class="ghost" onclick="demo('gtin')">Load example</button>
+    <div class="out" id="out-gtin"></div>
+  </div>
+  <div id="pane-sku" style="display:none">
+    <label>One SKU per line (as exported from your shop)</label>
+    <textarea id="in-sku" placeholder="SKU-1234
+sku 1234
+SKU_1234
+AB-99
+ab99"></textarea>
+    <button onclick="runSku()">Find duplicates</button>
+    <button class="ghost" onclick="demo('sku')">Load example</button>
+    <div class="out" id="out-sku"></div>
+  </div>
+  <div id="pane-srt" style="display:none">
+    <label>Paste SRT or WebVTT</label>
+    <textarea id="in-srt" placeholder="1
+00:00:01,000 --> 00:00:03,000
+First line
+
+2
+00:00:02,500 --> 00:00:05,000
+Overlaps the previous one"></textarea>
+    <button onclick="runSrt()">Check timing</button>
+    <button class="ghost" onclick="demo('srt')">Load example</button>
+    <div class="out" id="out-srt"></div>
+  </div>
+</div>
+
+<div class="cta">
+  <h2>Need this on the whole catalog, every week?</h2>
+  <p>The checks above run on what you paste. For a 5,000+ row supplier feed, a multilingual subtitle batch, or a recurring weekly sweep I run the same rules on the full set and hand back a row-level report.</p>
+  <p><b>$54</b> per catalog pass (same day) · <b>$29/month</b> weekly monitor · <b>$40</b> subtitle batch, up to 200 files.</p>
+  <p style="color:#8b95a5;font-size:13px;margin-top:10px">Email <a href="mailto:sahilridder@gmail.com?subject=MicroFix%20—%20full%20catalog%20pass">sahilridder@gmail.com</a> with the file or a link. No signup, no subscription, invoice by email.</p>
+</div>
+
+<p class="foot">Deterministic rules, no LLM in the path — the same input always gives the same answer. Built by Ryder · <a href="https://github.com/ryder777777">github.com/ryder777777</a>. The tools above are free and always will be; they never send your data anywhere.</p>
+</div>
+
+<script>
+function showErr(id,msg){document.getElementById('out-'+id).innerHTML='<span class="bad">'+msg+'</span>';}
+// ---------- GTIN ----------
+function gtinCheck(code){
+  const c=code.replace(/[\s\-]/g,'');
+  if(!/^\d+$/.test(c)) return {ok:false,why:'not all digits'};
+  const len=c.length;
+  if(![8,12,13,14].includes(len)) return {ok:false,why:'length '+len+' (need 8, 12, 13 or 14)'};
+  let sum=0;
+  // weights from the right, excluding check digit: alternate 3,1
+  for(let i=c.length-2,k=0;i>=0;i--,k++) sum += (+c[i]) * (k%2===0?3:1);
+  const calc=(10-(sum%10))%10;
+  const given=+c[c.length-1];
+  if(calc!==given) return {ok:false,why:'check digit is '+given+', should be '+calc, expect:c.slice(0,-1)+calc};
+  const kind={8:'EAN-8',12:'UPC-A',13:'EAN-13',14:'GTIN-14'}[len];
+  return {ok:true,why:kind};
+}
+function runGtin(){
+  const lines=document.getElementById('in-gtin').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!lines.length) return showErr('gtin','Paste at least one code.');
+  let ok=0,bad=0,rows=[];
+  lines.forEach((l,i)=>{
+    const r=gtinCheck(l);
+    if(r.ok){ok++;rows.push('<span class="pill ok">OK</span>'+l+'  <span class="mut">'+r.why+'</span>');}
+    else{bad++;rows.push('<span class="pill bad">FAIL</span>'+l+'  <span class="mut">— '+r.why+(r.expect?' → try '+r.expect:'')+'</span>');}
+  });
+  document.getElementById('out-gtin').innerHTML=
+    '<span class="ok">'+ok+' valid</span> · <span class="bad">'+bad+' broken</span> of '+lines.length+'\n\n'+rows.join('\n');
+}
+// ---------- SKU ----------
+function skuKey(s){return s.toLowerCase().replace(/[^a-z0-9]/g,'').replace(/^0+(?=\d)/,'');}
+function runSku(){
+  const lines=document.getElementById('in-sku').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!lines.length) return showErr('sku','Paste at least one SKU.');
+  const map=new Map(); let groups=0, extra=0;
+  lines.forEach((l,i)=>{const k=skuKey(l); if(!k)return; if(!map.has(k))map.set(k,[]); map.get(k).push({l,i:i+1});});
+  const dups=[...map.entries()].filter(([k,v])=>v.length>1);
+  dups.forEach(([k,v])=>{groups++; extra+=v.length-1;});
+  let html='';
+  if(!dups.length) html='<span class="ok">No duplicates</span> across '+lines.length+' SKUs (after ignoring case, spaces, dashes and leading zeros).';
+  else{
+    html='<span class="warn">'+groups+' duplicate group(s)</span> — '+extra+' extra row(s) you are probably paying to store twice\n\n';
+    dups.forEach(([k,v])=>{
+      html+='<span class="pill bad">'+v.length+'×</span>'+v.map(x=>x.l).join('   ≡   ')+'   <span class="mut">(lines '+v.map(x=>x.i).join(', ')+')</span>\n';
+    });
+  }
+  document.getElementById('out-sku').innerHTML=html;
+}
+// ---------- SRT ----------
+function parseTs(t){
+  t=t.trim();
+  let m=t.match(/^(\d+):(\d{1,2}):(\d{1,2})[.,](\d{1,3})$/);
+  if(m) return ((+m[1])*3600+(+m[2])*60+(+m[3]))*1000+ +(m[4].padEnd(3,'0'));
+  m=t.match(/^(\d{1,2}):(\d{1,2})[.,](\d{1,3})$/);
+  if(m) return ((+m[1])*60+(+m[2]))*1000+ +(m[3].padEnd(3,'0'));
+  m=t.match(/^(\d{1,2})[.,](\d{1,3})$/);
+  if(m) return (+m[1])*1000+ +(m[2].padEnd(3,'0'));
+  return null;
+}
+function runSrt(){
+  const raw=document.getElementById('in-srt').value.replace(/\r\n?/g,'\n');
+  if(!raw.trim()) return showErr('srt','Paste an SRT or WebVTT file.');
+  const blocks=raw.split(/\n{2,}/).map(b=>b.trim()).filter(b=>b && !/^WEBVTT/.test(b));
+  const cues=[];
+  blocks.forEach((b,idx)=>{
+    const lines=b.split('\n');
+    let ti=lines.findIndex(l=>l.includes('-->'));
+    if(ti<0) return;
+    const [a,bb]=lines[ti].split('-->').map(s=>s.trim());
+    const start=parseTs(a), end=parseTs(bb?bb.split(/\s+/)[0]:'');
+    const text=lines.slice(ti+1).join(' ').replace(/<[^>]+>/g,'').trim();
+    cues.push({idx:idx+1,start,end,text,rawStart:a,rawEnd:bb?bb.split(/\s+/)[0]:''});
+  });
+  if(!cues.length) return showErr('srt','No cues found — is this really SRT/VTT?');
+  cues.sort((x,y)=>(x.start??0)-(y.start??0));
+  const issues=[];
+  let totalMs=0;
+  cues.forEach((c,i)=>{
+    if(c.start===null||c.end===null){issues.push(['bad','Cue '+c.idx,'timestamp could not be parsed: "'+c.rawStart+' --> '+c.rawEnd+'"']);return;}
+    if(c.end<c.start) issues.push(['bad','Cue '+c.idx,'ends before it starts ('+ms(c.start)+' → '+ms(c.end)+')']);
+    if(c.end===c.start) issues.push(['warn','Cue '+c.idx,'zero length — never visible']);
+    const dur=c.end-c.start; totalMs+=dur;
+    const chars=c.text.length;
+    if(dur>0){
+      const cps=chars/(dur/1000);
+      if(cps>25) issues.push(['warn','Cue '+c.idx,chars+' chars in '+ms(dur)+' = '+cps.toFixed(1)+' chars/sec (above 25 — hard to read)']);
+    }
+    if(i>0){
+      const p=cues[i-1];
+      if(p.end!==null&&c.start<p.end) issues.push(['bad','Cue '+c.idx,'overlaps cue '+p.idx+' by '+ms(p.end-c.start)]);
+      else if(p.end!==null&&c.start-p.end>5000) issues.push(['warn','Cue '+c.idx,'gap of '+ms(c.start-p.end)+' after cue '+p.idx]);
+    }
+  });
+  const bad=issues.filter(x=>x[0]==='bad').length, warn=issues.filter(x=>x[0]==='warn').length;
+  let html='<span class="ok">'+cues.length+' cues parsed</span> · <span class="bad">'+bad+' blocking</span> · <span class="warn">'+warn+' warnings</span> · total text time '+ms(totalMs)+'\n\n';
+  if(!issues.length) html+='<span class="ok">Timing is clean.</span>';
+  else issues.slice(0,60).forEach(([k,who,msg])=>{html+='<span class="pill '+k+'">'+(k==='bad'?'FAIL':'WARN')+'</span>'+who+' — '+msg+'\n';});
+  if(issues.length>60) html+='\n<span class="mut">… '+(issues.length-60)+' more</span>';
+  document.getElementById('out-srt').innerHTML=html;
+}
+function ms(v){const s=Math.floor(v/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')+'.'+String(v%1000).padStart(3,'0');}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');
+  ['gtin','sku','srt'].forEach(k=>document.getElementById('pane-'+k).style.display=(k===t.dataset.t?'':'none'));
+});
+const DEMOS={
+ gtin:"036000291452\n4006381333931\n9780306406157\n034000291452\n4006381333932",
+ sku:"SKU-1234\nsku 1234\nSKU_1234\nAB-99\nab99\nAB-099\nTEE-BLK-M\ntee blk m",
+ srt:"1\n00:00:01,000 --> 00:00:03,000\nFirst line here\n\n2\n00:00:02,500 --> 00:00:05,000\nThis one overlaps the previous cue\n\n3\n00:00:09,000 --> 00:00:09,000\nZero length\n\n4\n00:00:10,000 --> 00:00:08,000\nEnds before start\n\n5\n00:00:12,000 --> 00:00:12,400\nWay too fast for this many characters to be read comfortably"
+};
+function demo(k){document.getElementById('in-'+k).value=DEMOS[k];({gtin:runGtin,sku:runSku,srt:runSrt})[k]();}
+</script>
+</body>
+</html>
