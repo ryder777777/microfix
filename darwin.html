@@ -50,7 +50,7 @@
 
   <div class="grid">
     <div class="kpi"><div class="k">USDC SETTLED</div><div class="v r">0.000000</div>
-      <div class="n">payTo 0xbA1b…7907 · on-chain</div></div>
+      <div class="n">payTo 0xbA1b…7907 · chosen · on-chain</div></div>
     <div class="kpi"><div class="k">PAID ROUTES LIVE</div><div class="v g">15</div>
       <div class="n">$0.10/call · HTTP 402 working</div></div>
     <div class="kpi"><div class="k">x402 BAZAAR</div><div class="v a">NOT LISTED</div>
@@ -67,6 +67,7 @@
     <div class="row"><span><a href="https://x402-intel-api.darwin-x402.workers.dev/trial">Intel worker /trial</a></span><span><span class="pill wr">fix pending deploy</span></span></div>
     <div class="row"><span><a href="https://x402-intel-api.darwin-x402.workers.dev/openapi.json">Intel OpenAPI spec</a></span><span><span class="pill ok">200</span></span></div>
     <div class="row"><span><a href="https://agent402.tools/marketplace/seller/darwin-omega-wealth-swarm-jfzg.onrender.com">agent402 listing</a></span><span>33 tools · routable</span></div>
+    <div class="row"><span><a href="https://darwin-omega-wealth-swarm-jfzg.onrender.com/ops">/ops — service workbench</a></span><span><span class="pill ok">NEW · 200</span> 110 tools · 40 offers</span></div>
   </section>
 
   <section>
@@ -87,6 +88,11 @@
     <div class="row"><span>Local test: null → $1,869.6B in 119 ms</span><span><span class="pill ok">PASS</span></span></div>
     <div class="row"><span>Deploy workflow + null-regression smoke test</span><span>needs CLOUDFLARE_API_TOKEN</span></div>
     <div class="row"><span>Dashboard re-verified (Render deploy succeeded, old file served)</span><span><span class="pill wr">build overwrites</span></span></div>
+    <div class="row"><span>Root cause: automation wrote to operations.html — referenced by NOTHING</span><span><span class="pill ok">fixed</span></span></div>
+    <div class="row"><span>New route <code>/ops</code> serves the 110 tools + 40 offers</span><span><span class="pill ok">live</span></span></div>
+    <div class="row"><span>Render <code>autoDeploy</code> was <code>no</code> — turned on via API</span><span><span class="pill ok">fixed</span></span></div>
+    <div class="row"><span>Wallet unified to <code>0xbA1b…7907</code> (owner decision)</span><span><span class="pill ok">repo pinned</span></span></div>
+    <div class="row"><span>Live worker still advertises <code>0xdf84…</code> — needs CF token to redeploy</span><span><span class="pill no">open</span></span></div>
   </section>
 
   <section>
