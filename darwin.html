@@ -55,8 +55,8 @@
       <div class="n">$0.10/call · HTTP 402 working</div></div>
     <div class="kpi"><div class="k">x402 BAZAAR</div><div class="v a">NOT LISTED</div>
       <div class="n">59,708 resources · 0 ours</div></div>
-    <div class="kpi"><div class="k">INTEL WORKER</div><div class="v g">v2.6 FIXED</div>
-      <div class="n">null → $1,869.6B (119 ms)</div></div>
+    <div class="kpi"><div class="k">INTEL WORKER</div><div class="v g">v2.6 LIVE</div>
+      <div class="n">v2.7 committed (3 new routes + MCP) · CF deploy pending token</div></div>
   </div>
 
   <section>
@@ -64,10 +64,13 @@
     <div class="row"><span><a href="https://darwin-omega-wealth-swarm-jfzg.onrender.com/dashboard">Command center</a></span><span><span class="pill ok">200</span></span></div>
     <div class="row"><span><a href="https://darwin-omega-wealth-swarm-jfzg.onrender.com/income/services">Service catalog (free)</a></span><span>15 priced routes</span></div>
     <div class="row"><span><a href="https://darwin-omega-wealth-swarm-jfzg.onrender.com/.well-known/x402">/.well-known/x402</a></span><span><span class="pill ok">200</span> discovery</span></div>
-    <div class="row"><span><a href="https://x402-intel-api.darwin-x402.workers.dev/trial">Intel worker /trial</a></span><span><span class="pill wr">fix pending deploy</span></span></div>
+    <div class="row"><span><a href="https://x402-intel-api.darwin-x402.workers.dev/trial">Intel worker /trial</a></span><span><span class="pill ok">live · v2.6-cf</span></span></div>
     <div class="row"><span><a href="https://x402-intel-api.darwin-x402.workers.dev/openapi.json">Intel OpenAPI spec</a></span><span><span class="pill ok">200</span></span></div>
     <div class="row"><span><a href="https://agent402.tools/marketplace/seller/darwin-omega-wealth-swarm-jfzg.onrender.com">agent402 listing</a></span><span>33 tools · routable</span></div>
     <div class="row"><span><a href="https://darwin-omega-wealth-swarm-jfzg.onrender.com/ops">/ops — service workbench</a></span><span><span class="pill ok">NEW · 200</span> 110 tools · 40 offers</span></div>
+    <div class="row"><span><a href="https://darwin-omega-wealth-swarm-jfzg.onrender.com/.well-known/agent-card.json">Render agent-card.json (A2A)</a></span><span><span class="pill ok">NEW · 200</span> 15 skills</span></div>
+    <div class="row"><span><a href="https://darwin-omega-wealth-swarm-jfzg.onrender.com/mcp">Render /mcp (root MCP alias)</a></span><span><span class="pill ok">NEW · 200</span> initialize + tools/list</span></div>
+    <div class="row"><span><a href="https://darwin-omega-wealth-swarm-jfzg.onrender.com/trial">Render /trial (free pointer)</a></span><span><span class="pill ok">NEW · 200</span></span></div>
   </section>
 
   <section>
@@ -82,7 +85,18 @@
   </section>
 
   <section>
-    <h2>TODAY'S CHANGES</h2>
+    <h2>2026-12-31 UPGRADE</h2>
+    <div class="row"><span>Render discovery trio live: <code>/mcp</code> root alias, <code>/.well-known/agent-card.json</code> (15 skills, 2 interfaces), <code>/trial</code></span><span><span class="pill ok">live · verified</span></span></div>
+    <div class="row"><span>Worker v2.7-cf built: new paid routes <code>/mcap</code> <code>/movers</code> <code>/trending</code> ($0.01 each) + <code>/llms.txt</code> + agent-card + JSON-RPC <code>/mcp</code> — smoke-passed locally (15 tools)</span><span><span class="pill wr">repo-committed · CF deploy needs token</span></span></div>
+    <div class="row"><span>OpenAPI rewritten to 3.1 paths for the 3 new routes, x-payment-info intact · SPEC v2.7.0 · commit <code>2dfe90db</code></span><span><span class="pill ok">done</span></span></div>
+    <div class="row"><span>deploy-worker.yml smoke test now expects v2.7-cf (commit <code>166e8333</code>)</span><span><span class="pill ok">done</span></span></div>
+    <div class="row"><span>x402dash: worker /funding /orderbook /volatility /stablecoins /l2health — <b>10 total listings, all verified:true</b></span><span><span class="pill ok">done</span></span></div>
+    <div class="row"><span>Gmail: Tower 28 · Casper · Tuft &amp; Needle auto-acknowledged (tickets 02865389 &amp; 3-day queues) · still 0 replies, 0 orders</span><span><span class="pill wr">waiting</span></span></div>
+    <div class="row"><span>x402-list free-host = $1 fee · x402scan needs SIWX wallet sign · CDP Bazaar = settle-to-list · nocapital loop intact</span><span><span class="pill no">blocked</span></span></div>
+  </section>
+
+  <section>
+    <h2>PREVIOUS CHANGES (2026-12-30/31)</h2>
     <div class="row"><span>Intel worker: CoinGecko datacenter IPs block karta hai</span><span>root cause found</span></div>
     <div class="row"><span>3-source fallback: CoinPaprika → Coinlore → CoinGecko</span><span>v2.6-cf · commit 7d8fdd8</span></div>
     <div class="row"><span>Local test: null → $1,869.6B in 119 ms</span><span><span class="pill ok">PASS</span></span></div>
@@ -112,7 +126,8 @@
 
   <section>
     <h2>OPEN LOOPS</h2>
-    <div class="row"><span>4 Gmail drafts (Tower 28 · Brooklinen · Away · Everlane)</span><span><span class="pill wr">unsent</span></span></div>
+    <div class="row"><span>4 Gmail drafts sent (Tower 28 · Brooklinen · Away · Everlane) — Away bounced (address not found) · 3 auto-acks, 0 real replies</span><span><span class="pill wr">waiting</span></span></div>
+    <div class="row"><span>Worker v2.7 CF deploy — needs CLOUDFLARE_API_TOKEN in repo secrets (or token paste)</span><span><span class="pill wr">blocked</span></span></div>
     <div class="row"><span>90 PRs open · 0 merged · bounties #6816/$50 #6817/$100 unfunded</span><span><span class="pill no">no payout</span></span></div>
     <div class="row"><span>Client replies</span><span>0</span></div>
   </section>
